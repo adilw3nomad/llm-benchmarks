@@ -49,6 +49,34 @@ class ResultsService
     { 'best_results' => best_results, 'aggregates' => data['aggregates'] }
   end
 
+  def add_result_with_prompt_variation(implementation, prompt_variation, result_data, rubocop_offenses)
+    data = load
+
+    current_result = {
+      'implementation' => implementation,
+      'prompt_variation' => prompt_variation,
+      'timestamp' => Time.now.iso8601,
+      'metrics' => build_metrics(result_data, rubocop_offenses)
+    }
+
+    # For program_fixer benchmarks, replace any existing result for this implementation + prompt combination
+    # For performance benchmarks, keep all results for iteration history
+    benchmark_config = Config.benchmark_config(@benchmark_id)
+    if benchmark_config[:type] == :program_fixer
+      # Remove any existing results for this implementation + prompt combination
+      data['results'].reject! do |r| 
+        r['implementation'] == implementation && r['prompt_variation'] == prompt_variation
+      end
+    end
+
+    data['results'] << current_result
+    data['aggregates'] = calculate_aggregates(data['results'])
+    best_results = @result_handler.calculate_best_results_by_implementation(data['results'])
+
+    save(data)
+    { 'best_results' => best_results, 'aggregates' => data['aggregates'] }
+  end
+
   def calculate_best_results_by_implementation(results)
     @result_handler.calculate_best_results_by_implementation(results)
   end
