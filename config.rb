@@ -57,6 +57,26 @@ module Config
     "benchmarks/#{benchmark_type}/#{benchmark_id}/prompt"
   end
 
+  def benchmark_prompts_dir(benchmark_id)
+    benchmark_type = benchmark_configs[benchmark_id]&.dig(:type) || :performance
+    "benchmarks/#{benchmark_type}/#{benchmark_id}/prompts"
+  end
+
+  def benchmark_prompt_variation(benchmark_id, prompt_name)
+    "#{benchmark_prompts_dir(benchmark_id)}/#{prompt_name}.prompt"
+  end
+
+  def get_prompt_variations(benchmark_id)
+    prompts_dir = benchmark_prompts_dir(benchmark_id)
+    return [] unless Dir.exist?(prompts_dir)
+    
+    Dir.glob("#{prompts_dir}/*.prompt").map { |f| File.basename(f, '.prompt') }.sort
+  end
+
+  def has_prompt_variations?(benchmark_id)
+    !get_prompt_variations(benchmark_id).empty?
+  end
+
   private
 
   def format_benchmark_name(benchmark_id)
