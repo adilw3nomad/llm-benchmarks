@@ -1,0 +1,102 @@
+#!/usr/bin/env ruby
+
+require 'bundler/setup'
+Bundler.require
+require 'fileutils'
+require_relative '../config'
+
+class PromptVariationDryRun
+  def initialize
+    @model_id = 'claude-3-5-sonnet-20241022'
+    @benchmark_id = 'csv_processor'
+  end
+
+  def run
+    puts "🧪 Prompt Variation Testing - DRY RUN"
+    puts "=" * 60
+    puts "Model: #{@model_id}"
+    puts "Benchmark: #{@benchmark_id}"
+    puts "=" * 60
+
+    # Check if prompt variations exist
+    prompt_variations = Config.get_prompt_variations(@benchmark_id)
+    
+    if prompt_variations.empty?
+      puts "❌ No prompt variations found."
+      puts "Expected to find .prompt files in: #{Config.benchmark_prompts_dir(@benchmark_id)}"
+      return
+    end
+
+    puts "\n✅ Found #{prompt_variations.size} prompt variations:"
+    prompt_variations.each_with_index do |variation, i|
+      puts "  #{i + 1}. #{variation}"
+    end
+
+    # Show what files would be created
+    puts "\n📝 Implementation files that would be generated:"
+    prompt_variations.each do |variation|
+      timestamp = Time.now.strftime('%m_%Y')
+      model_name = extract_model_name(@model_id)
+      filename = "#{model_name}_#{variation}_#{timestamp}.rb"
+      filepath = File.join(Config.implementations_dir(@benchmark_id), filename)
+      
+      puts "  → #{filepath}"
+    end
+
+    # Show directory structure
+    puts "\n📁 Directory structure:"
+    show_directory_structure
+
+    # Test config methods
+    puts "\n🔧 Testing config methods:"
+    puts "  benchmark_prompts_dir: #{Config.benchmark_prompts_dir(@benchmark_id)}"
+    puts "  has_prompt_variations?: #{Config.has_prompt_variations?(@benchmark_id)}"
+    puts "  implementations_dir: #{Config.implementations_dir(@benchmark_id)}"
+
+    # Show sample prompt content
+    puts "\n📄 Sample prompt content (first variation):"
+    first_variation = prompt_variations.first
+    prompt_file = Config.benchmark_prompt_variation(@benchmark_id, first_variation)
+    if File.exist?(prompt_file)
+      content = File.read(prompt_file)
+      puts "  File: #{prompt_file}"
+      puts "  Length: #{content.length} characters"
+      puts "  First 100 chars: #{content[0..99]}..."
+    else
+      puts "  ❌ File not found: #{prompt_file}"
+    end
+
+    puts "\n✅ Dry run completed successfully!"
+    puts "\nTo run the actual test with API calls:"
+    puts "  1. Set OPENROUTER_API_KEY environment variable"
+    puts "  2. Run: ./bin/prompt_variation_test"
+  end
+
+  private
+
+  def extract_model_name(model_id)
+    name = model_id.split('/').last.tr('-.:() ', '_').downcase
+    model_id.include?('openai') ? "openai_#{name.gsub('gpt', '')}" : name
+  end
+
+  def show_directory_structure
+    base_dir = "benchmarks/performance/csv_processor"
+    
+    puts "  #{base_dir}/"
+    puts "  ├── benchmark.rb"
+    puts "  ├── prompt (original)"
+    puts "  └── prompts/"
+    
+    Dir.glob("#{base_dir}/prompts/*.prompt").each_with_index do |file, i|
+      name = File.basename(file)
+      is_last = i == Dir.glob("#{base_dir}/prompts/*.prompt").size - 1
+      prefix = is_last ? "      └──" : "      ├──"
+      puts "      #{prefix} #{name}"
+    end
+  end
+end
+
+if __FILE__ == $0
+  runner = PromptVariationDryRun.new
+  runner.run
+end

@@ -1,0 +1,41 @@
+#!/usr/bin/env ruby
+
+require 'bundler/setup'
+Bundler.require
+require 'dotenv/load'
+require_relative '../config'
+require_relative '../lib/services/implementations/prompt_variation_service'
+require_relative '../lib/services/prompt_variation_benchmark_service'
+
+class PromptVariationRunner
+  def initialize
+    @model_id = 'claude-3-5-sonnet-20241022'
+    @benchmark_id = 'csv_processor'
+  end
+
+  def run
+    puts "🧪 Starting Prompt Variation Testing"
+    puts "=" * 60
+    puts "Model: #{@model_id}"
+    puts "Benchmark: #{@benchmark_id}"
+    puts "=" * 60
+
+    # Step 1: Generate implementations for all prompt variations
+    puts "\n📝 Step 1: Generating implementations for all prompt variations..."
+    prompt_service = Implementations::PromptVariationService.new(@model_id, @benchmark_id)
+    prompt_service.process_all_prompt_variations
+
+    # Step 2: Run benchmarks for all implementations
+    puts "\n🏃‍♂️ Step 2: Running benchmarks for all prompt variations..."
+    benchmark_service = PromptVariationBenchmarkService.new(@benchmark_id, @model_id)
+    benchmark_service.run
+
+    puts "\n✅ Prompt variation testing completed!"
+    puts "Check the results in: #{Config.results_file(@benchmark_id)}"
+  end
+end
+
+if __FILE__ == $0
+  runner = PromptVariationRunner.new
+  runner.run
+end
