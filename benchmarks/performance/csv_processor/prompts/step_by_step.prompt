@@ -1,0 +1,71 @@
+Create a CSV data processor in Ruby v3.4.1 following this step-by-step approach:
+
+STEP 1: Parse the CSV header
+- Extract the first row as column headers
+- Create a mapping of column names to indices
+- Store headers for later use in result formatting
+
+STEP 2: Convert raw data to structured format
+- For each data row, split by comma
+- Create hash mapping column names to values
+- Handle data type conversions as needed
+
+STEP 3: Apply filtering logic
+- If filter lambda is provided, test each row
+- Keep only rows that pass the filter condition
+- Maintain original data structure for passed rows
+
+STEP 4: Apply column selection
+- If select array is provided, keep only specified columns
+- Remove unselected columns from each row
+- Preserve the order specified in select array
+
+STEP 5: Compute aggregations
+- For each aggregation in the hash:
+  - Apply the lambda function to the filtered dataset
+  - Store result with the aggregation name as key
+- Handle edge cases like empty datasets
+
+STEP 6: Format and return results
+- Create result hash with filtered_data and aggregations keys
+- Ensure consistent data types and structure
+- Return the complete result
+
+Example input:
+data = [
+"name,age,city",
+"John,25,New York",
+"Alice,30,San Francisco", 
+"Bob,28,Chicago"
+]
+
+Example transformations:
+transformations = {
+filter: ->(row) { row["age"].to_i > 25 },
+select: ["name", "city"],
+aggregate: {
+avg_age: ->(rows) { rows.sum { |row| row["age"].to_i } / rows.length.to_f }
+}
+}
+
+Expected output:
+{
+filtered_data: [
+{ "name" => "Alice", "city" => "San Francisco" },
+{ "name" => "Bob", "city" => "Chicago" }
+],
+aggregations: {
+avg_age: 29.0
+}
+}
+
+Class invocation:
+CsvProcessor.process(input_data, transformations)
+
+REQUIREMENTS:
+- Process data in chunks for memory efficiency
+- No external gems or libraries allowed
+- Handle edge cases gracefully
+- Follow the step-by-step approach outlined above
+
+Do not give me example usage, nor any other text, just the step-by-step implementation code.

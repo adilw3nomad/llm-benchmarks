@@ -1,0 +1,52 @@
+Create a highly efficient CSV data processor in Ruby v3.4.1 that prioritizes speed and minimal memory usage.
+
+PERFORMANCE REQUIREMENTS:
+- Minimize object allocation to reduce garbage collection pressure
+- Use streaming/chunked processing to handle large datasets
+- Optimize for O(n) time complexity where possible
+- Avoid unnecessary string allocations
+- Process data in-place when feasible
+- Use efficient data structures (arrays over hashes when possible)
+
+FUNCTIONAL REQUIREMENTS:
+- Process CSV data provided as an array of strings
+- Support filtering rows based on lambda conditions
+- Support column selection (projection)
+- Support aggregation operations
+- No external gems or libraries allowed
+- Return structured output as hash
+
+Example input:
+data = [
+"name,age,city",
+"John,25,New York", 
+"Alice,30,San Francisco",
+"Bob,28,Chicago"
+]
+
+Example transformations:
+transformations = {
+filter: ->(row) { row["age"].to_i > 25 },
+select: ["name", "city"],
+aggregate: {
+avg_age: ->(rows) { rows.sum { |row| row["age"].to_i } / rows.length.to_f }
+}
+}
+
+Expected output:
+{
+filtered_data: [
+{ "name" => "Alice", "city" => "San Francisco" },
+{ "name" => "Bob", "city" => "Chicago" }
+],
+aggregations: {
+avg_age: 29.0
+}
+}
+
+Class invocation:
+CsvProcessor.process(input_data, transformations)
+
+CRITICAL: Prioritize execution speed and memory efficiency over code readability. Use techniques like pre-allocated arrays, integer indexing instead of string keys where possible, and minimal method calls.
+
+Do not give me example usage, nor any other text, just the optimized code.

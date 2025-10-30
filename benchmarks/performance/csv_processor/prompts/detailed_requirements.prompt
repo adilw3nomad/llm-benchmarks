@@ -1,0 +1,78 @@
+Create a CSV data processor in Ruby v3.4.1 with comprehensive implementation details and examples.
+
+DETAILED SPECIFICATIONS:
+
+1. INPUT PROCESSING:
+   - Accept array of strings where first element is header row
+   - Parse header to determine column names and positions
+   - Parse each data row into structured format
+   - Handle edge cases: empty rows, quoted values, escaped commas
+
+2. FILTERING FUNCTIONALITY:
+   - Accept lambda function for row filtering
+   - Apply filter to parsed row data (not raw strings)
+   - Maintain original data structure for filtered results
+   - Support multiple filter conditions if provided
+
+3. COLUMN SELECTION:
+   - Accept array of column names to select
+   - Return only specified columns in output
+   - Preserve order of selected columns
+   - Handle case where selected column doesn't exist
+
+4. AGGREGATION OPERATIONS:
+   - Accept hash of aggregation name to lambda function
+   - Apply aggregations to filtered dataset
+   - Support common operations: sum, average, count, min, max
+   - Return results as hash with aggregation names as keys
+
+5. MEMORY MANAGEMENT:
+   - Process data in configurable chunk sizes (default: 1000 rows)
+   - Avoid loading entire dataset into memory simultaneously
+   - Use streaming approach for large datasets
+   - Clean up intermediate objects promptly
+
+6. OUTPUT FORMAT:
+   - Return hash with two keys: :filtered_data and :aggregations
+   - filtered_data: array of hashes (column_name => value)
+   - aggregations: hash of aggregation_name => computed_value
+   - Ensure consistent data types in output
+
+Example input:
+data = [
+"name,age,city",
+"John,25,New York",
+"Alice,30,San Francisco",
+"Bob,28,Chicago"
+]
+
+Example transformations:
+transformations = {
+filter: ->(row) { row["age"].to_i > 25 },
+select: ["name", "city"],
+aggregate: {
+avg_age: ->(rows) { rows.sum { |row| row["age"].to_i } / rows.length.to_f }
+}
+}
+
+Expected output:
+{
+filtered_data: [
+{ "name" => "Alice", "city" => "San Francisco" },
+{ "name" => "Bob", "city" => "Chicago" }
+],
+aggregations: {
+avg_age: 29.0
+}
+}
+
+Class invocation:
+CsvProcessor.process(input_data, transformations)
+
+IMPLEMENTATION NOTES:
+- No external gems or libraries allowed (pure Ruby implementation)
+- Handle malformed CSV gracefully
+- Optimize for both memory usage and execution speed
+- Include input validation and error handling
+
+Do not give me example usage, nor any other text, just the comprehensive implementation code.

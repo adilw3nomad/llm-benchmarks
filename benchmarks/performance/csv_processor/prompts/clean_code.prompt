@@ -1,0 +1,53 @@
+Create a clean, maintainable CSV data processor in Ruby v3.4.1 following Ruby best practices and conventions.
+
+CODE QUALITY REQUIREMENTS:
+- Follow Ruby style guidelines (RuboCop compliant)
+- Use descriptive variable and method names
+- Add clear method documentation with comments
+- Implement proper error handling
+- Use idiomatic Ruby patterns (map, select, reduce, etc.)
+- Maintain clean separation of concerns
+- Use meaningful class and method structure
+- Follow SOLID principles where applicable
+
+FUNCTIONAL REQUIREMENTS:
+- Process CSV data provided as an array of strings
+- Support basic transformations like filtering and aggregation
+- Handle data efficiently
+- Process data in logical chunks
+- No external gems or libraries allowed
+
+Example input:
+data = [
+"name,age,city",
+"John,25,New York",
+"Alice,30,San Francisco", 
+"Bob,28,Chicago"
+]
+
+Example transformations:
+transformations = {
+filter: ->(row) { row["age"].to_i > 25 },
+select: ["name", "city"],
+aggregate: {
+avg_age: ->(rows) { rows.sum { |row| row["age"].to_i } / rows.length.to_f }
+}
+}
+
+Expected output:
+{
+filtered_data: [
+{ "name" => "Alice", "city" => "San Francisco" },
+{ "name" => "Bob", "city" => "Chicago" }
+],
+aggregations: {
+avg_age: 29.0
+}
+}
+
+Class invocation:
+CsvProcessor.process(input_data, transformations)
+
+IMPORTANT: Prioritize code readability, maintainability, and Ruby style compliance. The code should be exemplary Ruby that other developers would be happy to work with.
+
+Do not give me example usage, nor any other text, just the clean, well-structured code.
